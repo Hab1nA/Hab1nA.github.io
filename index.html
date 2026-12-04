@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-zcode-design data-status-api="https://violet.tail4acde8.ts.net:10000/api/status">
+<html lang="zh-CN" data-zcode-design data-status-api="https://violet.tail4acde8.ts.net:10000/api/status" data-contrib-api="https://violet.tail4acde8.ts.net:10000/api/contributions">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,6 +88,11 @@ try {
   --signal: #155e57;
   --signal-soft: #d3e3dc;
   --ok: #2f7d4f;
+  --cell-0: #e3d9c4;
+  --cell-1: #cfe4dc;
+  --cell-2: #95c8ba;
+  --cell-3: #4f9f90;
+  --cell-4: #155e57;
 
   --plate: #11181a;
   --plate-2: #182225;
@@ -122,6 +127,11 @@ try {
   --signal: #63cdbd;
   --signal-soft: #16332f;
   --ok: #76d398;
+  --cell-0: #1a2427;
+  --cell-1: #1e3a35;
+  --cell-2: #2f6c61;
+  --cell-3: #4fa896;
+  --cell-4: #7fe0c7;
 
   --plate: #070b0c;
   --plate-2: #0e1517;
@@ -341,6 +351,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 @media (max-width: 980px) {
   .iconbtn .lbl { display: none; }
+}
+@media (max-width: 360px) {
+  .wordmark__sub { display: none; }
+  .wordmark { font-size: 12px; }
 }
 
 /* ---------- hero ---------- */
@@ -801,10 +815,20 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--ink-3);
 }
 .patch { width: min(100%, 320px); margin: 18px auto 10px; }
-.patch-ring-text { font-family: var(--font-mono); }
-.patch-orbit {
-  transform-origin: 160px 160px;
-  animation: spin 28s linear infinite;
+.patch--photo {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--plate);
+}
+.patch--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04);
 }
 .idcard dl { margin-top: 12px; }
 .data-row {
@@ -1042,6 +1066,433 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .ksp-gallery { grid-template-columns: 1fr; }
   .ksp-figure { grid-column: span 1; }
   .ksp-figure:hover img { transform: none; }
+}
+
+/* ---------- activity / commit log ---------- */
+.activity-top {
+  margin-top: clamp(30px, 4.5vw, 52px);
+  display: grid;
+  grid-template-columns: minmax(240px, .52fr) minmax(0, 1.48fr);
+  gap: 14px;
+}
+.activity-total {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 202px;
+  padding: 20px;
+  border: 1px solid var(--ink);
+  background: var(--plate);
+  color: var(--plate-ink);
+  overflow: hidden;
+}
+.activity-total__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--plate-dim);
+}
+.activity-total__num {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 4.8vw, 4.7rem);
+  font-weight: 900;
+  line-height: .88;
+  letter-spacing: -.055em;
+  color: var(--plate-accent);
+  font-variant-numeric: tabular-nums;
+}
+.activity-total__label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--plate-ink);
+}
+.activity-total__range {
+  position: relative;
+  z-index: 1;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .05em;
+  color: var(--plate-dim);
+  text-transform: uppercase;
+}
+.activity-total svg {
+  position: absolute;
+  right: -46px;
+  bottom: -62px;
+  width: 220px;
+  height: 220px;
+  opacity: .45;
+  pointer-events: none;
+}
+.activity-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.activity-stats > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 14px;
+  border-left: 1px solid var(--line-soft);
+}
+.activity-stats > div:first-child { border-left: 0; }
+.activity-stats dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.activity-stats dd { margin: 0; }
+.activity-stats dd strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.activity-stats dd span {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .03em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.activity-board {
+  margin-top: 14px;
+  padding: clamp(16px, 2.6vw, 26px);
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.activity-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.activity-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.activity-board h3,
+.activity-months-block h3 {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+}
+.activity-board__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .05em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.activity-legend { display: inline-flex; align-items: center; gap: 4px; }
+.activity-legend span { margin-inline: 3px; }
+.activity-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgba(23, 20, 16, .14);
+}
+[data-theme="dark"] .activity-legend i { border-color: rgba(241, 230, 210, .14); }
+.activity-legend i.l0 { background: var(--cell-0); }
+.activity-legend i.l1 { background: var(--cell-1); }
+.activity-legend i.l2 { background: var(--cell-2); }
+.activity-legend i.l3 { background: var(--cell-3); }
+.activity-legend i.l4 { background: var(--cell-4); }
+.activity-chart { --weeks: 53; --cell: 12px; --gap: 3px; margin-top: 18px; }
+.activity-body {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.activity-days {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  row-gap: var(--gap);
+  padding-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-3);
+  text-align: right;
+}
+.activity-days span { display: flex; align-items: center; justify-content: flex-end; }
+.activity-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-color: var(--ink-3) transparent;
+  scrollbar-width: thin;
+}
+.activity-inner { width: 100%; }
+.activity-months {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+  height: 22px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-3);
+  letter-spacing: .03em;
+}
+.activity-months span { white-space: nowrap; align-self: center; }
+.activity-months span:last-child { justify-self: end; }
+.activity-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  width: 100%;
+}
+.activity-cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid rgba(23, 20, 16, .07);
+  border-radius: 1px;
+  background: var(--cell-0);
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  transition: transform .12s ease, outline-color .12s ease;
+}
+[data-theme="dark"] .activity-cell { border-color: rgba(241, 230, 210, .06); }
+.activity-cell.l1 { background: var(--cell-1); }
+.activity-cell.l2 { background: var(--cell-2); }
+.activity-cell.l3 { background: var(--cell-3); }
+.activity-cell.l4 { background: var(--cell-4); }
+.activity-cell.blank { background: transparent; border-color: transparent; }
+.activity-cell[data-date] { cursor: crosshair; }
+.activity-cell[data-date]:hover,
+.activity-cell[data-date].is-active {
+  position: relative;
+  z-index: 2;
+  outline-color: var(--ink);
+  transform: scale(1.18);
+}
+.activity-swipe {
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  text-align: right;
+  text-transform: uppercase;
+}
+.activity-swipe[hidden] { display: none; }
+.activity-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 20px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: var(--ink-3);
+}
+.activity-readout strong { color: var(--ink); font-weight: 500; }
+.activity-readout i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(23, 20, 16, .14);
+  background: var(--cell-0);
+}
+.activity-readout i.l1 { background: var(--cell-1); }
+.activity-readout i.l2 { background: var(--cell-2); }
+.activity-readout i.l3 { background: var(--cell-3); }
+.activity-readout i.l4 { background: var(--cell-4); }
+.activity-state {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px dashed var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: .03em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.activity-state strong { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 500; }
+.activity-state.is-error { border-color: var(--accent); background: rgba(214, 74, 30, .06); }
+.activity-state a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 2px; }
+.activity-retry {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.activity-retry:hover { background: var(--ink); color: var(--paper); }
+.activity-source {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: .02em;
+  color: var(--ink-3);
+}
+.activity-source a { color: var(--accent-deep); }
+.activity-months-block {
+  margin-top: 14px;
+  padding: clamp(16px, 2.6vw, 26px);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.activity-months-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.activity-months-block__head > span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.activity-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--months, 12), minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 12px);
+  align-items: end;
+  height: 150px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.activity-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+  height: 100%;
+}
+.activity-bar__track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-height: 0;
+}
+.activity-bar__fill {
+  width: 100%;
+  min-height: 2px;
+  background: var(--accent);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  animation: activityBarGrow .7s cubic-bezier(.2, .7, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 32ms);
+}
+.activity-bar:hover .activity-bar__fill { background: var(--accent-deep); }
+.activity-bar__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap;
+}
+.activity-bar__label {
+  padding-top: 6px;
+  border-top: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap;
+}
+@keyframes activityBarGrow { to { transform: scaleY(1); } }
+@keyframes activityCellIn { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+[data-motion="off"] .activity-cell,
+[data-motion="off"] .activity-bar__fill {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+@media (max-width: 980px) {
+  .activity-top { grid-template-columns: 1fr; }
+  .activity-total { min-height: 170px; }
+  .activity-total svg { right: 0; bottom: -42px; width: 180px; height: 180px; }
+}
+@media (max-width: 760px) {
+  .activity-chart { --cell: 9px; --gap: 2px; }
+  .activity-body { grid-template-columns: 1fr; }
+  .activity-days { display: none; }
+  .activity-scroll { padding-bottom: 7px; }
+  .activity-inner { width: max-content; }
+  .activity-months { grid-template-columns: repeat(var(--weeks), var(--cell)); }
+  .activity-grid { grid-auto-columns: var(--cell); width: max-content; }
+  .activity-cell { width: var(--cell); height: var(--cell); aspect-ratio: auto; }
+}
+@media (max-width: 620px) {
+  .activity-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .activity-stats > div:nth-child(3) { border-left: 0; }
+  .activity-stats > div:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  .activity-board__meta { align-items: flex-start; text-align: left; }
+  .activity-bars { height: 120px; gap: 3px; }
+  .activity-bar__count { display: none; }
+  .activity-bar__label { font-size: 9px; }
+}
+@media (max-width: 480px) {
+  .activity-total { padding: 16px; }
+  .activity-total__num { font-size: 2.8rem; }
+  .activity-stats > div { padding: 12px 10px; }
+  .activity-stats dd strong { font-size: 1.35rem; }
+  .activity-board, .activity-months-block { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity-cell, .activity-bar__fill { animation: none !important; transform: none; }
 }
 
 /* ---------- index ---------- */
@@ -1496,6 +1947,41 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .tl-date { text-align: left; padding: 0; }
   .tl-date::after { left: -22px; right: auto; top: 4px; }
 }
+.activity-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 20px;
+  align-items: center;
+  margin-top: 30px;
+  padding: 20px 22px;
+  border: 1px solid var(--ink);
+  background: var(--plate);
+  color: var(--plate-ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.activity-cta:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--accent); }
+.activity-cta__kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--plate-dim);
+}
+.activity-cta__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.activity-cta__arrow {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  color: var(--plate-accent);
+}
 
 /* ---------- toolkit ---------- */
 .tools {
@@ -1898,7 +2384,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
 }
-.menu-dialog nav { margin-top: 5vh; display: grid; gap: 0; }
+.menu-dialog nav { flex: 1; min-height: 0; margin-top: 5vh; display: grid; gap: 0; align-content: start; overflow-y: auto; }
 .menu-dialog nav a {
   display: flex;
   align-items: baseline;
@@ -1929,6 +2415,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 html.dialog-open,
 html.dialog-open body { overflow: hidden; }
+@media (max-height: 720px) {
+  .menu-dialog nav { margin-top: 2vh; }
+  .menu-dialog nav a { padding: 7px 0; font-size: clamp(1.7rem, 8.5vw, 3.4rem); }
+  .menu-dialog__foot { padding-top: 14px; }
+}
 
 /* ---------- reveal / motion ---------- */
 .reveal {
@@ -2013,7 +2504,7 @@ html.dialog-open body { overflow: hidden; }
   .project:hover, .project:focus-within { transform: none; }
   .btn:hover { transform: none; }
   .textbtn:hover svg { transform: none; }
-  .ticker__track, .radar-sweep, .patch-orbit, .s-anim-spin { animation: none !important; }
+  .ticker__track, .radar-sweep, .s-anim-spin { animation: none !important; }
   .s-anim-bar { transform: none !important; }
   .s-anim-gate, .s-anim-blink, .s-anim-pulse, .s-anim-dash { opacity: 1 !important; }
   .s-anim-sweep, .s-anim-pin { opacity: 1 !important; transform: none !important; }
@@ -2042,7 +2533,8 @@ html.dialog-open body { overflow: hidden; }
       <a href="#trajectory"><span class="n">03</span>轨迹</a>
       <a href="#toolkit"><span class="n">04</span>工具</a>
       <a href="#offduty"><span class="n">05</span>轨道之外</a>
-      <a href="#contact"><span class="n">06</span>联系</a>
+      <a href="#activity"><span class="n">06</span>提交</a>
+      <a href="#contact"><span class="n">07</span>联系</a>
     </nav>
     <div class="header-right">
       <span class="clock" aria-label="北京时间"><span class="clock-date" id="clockDate">2026.12.04</span> <span id="clockTime">--:--:--</span> BJT</span>
@@ -2183,31 +2675,9 @@ html.dialog-open body { overflow: hidden; }
         </div>
         <aside class="idcard reveal" style="--d:120ms" aria-label="个人档案卡">
           <div class="idcard__top"><span>ID / HAB-1NA</span><span>REV. 2026.12</span></div>
-          <svg class="patch" viewBox="0 0 320 320" role="img" aria-label="HAB-1NA 公共档案徽章：轨道、星点与姓名环">
-            <defs>
-              <clipPath id="patchClip"><circle cx="160" cy="160" r="146"/></clipPath>
-            </defs>
-            <circle cx="160" cy="160" r="150" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
-            <circle cx="160" cy="160" r="146" fill="none" stroke="var(--ink)" stroke-width=".7" stroke-dasharray="1 5"/>
-            <text x="160" y="44" text-anchor="middle" font-family="var(--font-mono)" font-size="14" letter-spacing="2" fill="var(--ink)">PUBLIC ARCHIVE</text>
-            <text x="160" y="292" text-anchor="middle" font-family="var(--font-mono)" font-size="14" letter-spacing="2" fill="var(--ink-3)">BEIHANG / 2026</text>
-            <g clip-path="url(#patchClip)" aria-hidden="true">
-              <path d="M20 214 Q160 244 300 214" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".7"/>
-              <path d="M20 230 Q160 260 300 230" fill="none" stroke="var(--ink)" stroke-width=".7" opacity=".35"/>
-              <path d="M20 246 Q160 276 300 246" fill="none" stroke="var(--ink)" stroke-width=".7" opacity=".2"/>
-            </g>
-            <circle cx="160" cy="160" r="108" fill="none" stroke="var(--ink)" stroke-width=".7" stroke-dasharray="1 4" opacity=".7"/>
-            <g class="patch-orbit" aria-hidden="true">
-              <g transform="rotate(-24 160 160)">
-                <ellipse cx="160" cy="160" rx="78" ry="34" fill="none" stroke="var(--signal)" stroke-width="1.1"/>
-                <circle cx="238" cy="160" r="3.5" fill="var(--accent)"/>
-              </g>
-            </g>
-            <text x="160" y="190" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-size="96" fill="var(--ink)" letter-spacing="-6">H1</text>
-            <path d="M160 86 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 z" fill="var(--accent)" aria-hidden="true"/>
-            <rect x="104" y="238" width="112" height="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>
-            <text x="160" y="252" text-anchor="middle" font-family="var(--font-mono)" font-size="14" letter-spacing="1" fill="var(--ink)">BEIJING / CN</text>
-          </svg>
+          <figure class="patch patch--photo">
+            <img src="assets/identity/live-keytar.jpg" width="1200" height="1200" alt="演出中的猫耳连帽衫乐手与肩背键盘" loading="lazy" decoding="async">
+          </figure>
           <dl>
             <div class="data-row"><dt>NAME</dt><dd>谢铠舟 / Kaizhou Xie</dd></div>
             <div class="data-row"><dt>HANDLE</dt><dd>@Hab1nA</dd></div>
@@ -3414,6 +3884,11 @@ html.dialog-open body { overflow: hidden; }
           </div>
         </div>
       </div>
+      <a class="activity-cta reveal" href="#activity">
+        <span class="activity-cta__kicker">ACTIVITY LOG / 提交日志</span>
+        <span class="activity-cta__title">过去 12 个月的贡献日历</span>
+        <span class="activity-cta__arrow" aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 
@@ -3504,11 +3979,114 @@ html.dialog-open body { overflow: hidden; }
     </div>
   </section>
 
+  <section class="section" id="activity">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <span class="section-no" aria-hidden="true">06</span>
+        <div>
+          <p class="section-kicker">ACTIVITY / 提交日志</p>
+          <h2>每一天，都留下一个点。</h2>
+        </div>
+        <p class="section-note">过去 12 个月的 GitHub 贡献日历。commit、PR、issue 与 review 都算一次贡献，所以它比单纯的 commit 数更宽。</p>
+      </header>
+
+      <div class="activity-top reveal">
+        <div class="activity-total" aria-label="过去 12 个月贡献总数">
+          <div class="activity-total__top"><span>12 MONTHS / TOTAL</span><span>HAB-1NA</span></div>
+          <strong class="activity-total__num" id="actTotal">—</strong>
+          <span class="activity-total__label">Contributions</span>
+          <span class="activity-total__range" id="actRange">SYNCING RANGE</span>
+          <svg viewBox="0 0 260 260" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="var(--plate-dim)" stroke-width=".7" opacity=".55">
+              <circle cx="130" cy="130" r="58"/><circle cx="130" cy="130" r="96"/><circle cx="130" cy="130" r="126"/>
+            </g>
+            <g fill="none" stroke="var(--plate-accent)" stroke-width="1" opacity=".65">
+              <ellipse cx="130" cy="130" rx="112" ry="38" transform="rotate(-24 130 130)"/>
+              <ellipse cx="130" cy="130" rx="82" ry="26" transform="rotate(32 130 130)"/>
+            </g>
+            <circle cx="218" cy="74" r="3.5" fill="var(--plate-accent)"/>
+            <circle cx="52" cy="168" r="2" fill="var(--plate-ink)"/>
+          </svg>
+        </div>
+        <dl class="activity-stats">
+          <div>
+            <dt>活跃天数</dt>
+            <dd><strong id="actActive">—</strong><span id="actActiveSub">DAYS WITH ACTIVITY</span></dd>
+          </div>
+          <div>
+            <dt>当前连续</dt>
+            <dd><strong id="actCurrent">—</strong><span>CURRENT STREAK / DAYS</span></dd>
+          </div>
+          <div>
+            <dt>最长连续</dt>
+            <dd><strong id="actLongest">—</strong><span>LONGEST STREAK / DAYS</span></dd>
+          </div>
+          <div>
+            <dt>单日最高</dt>
+            <dd><strong id="actBest">—</strong><span id="actBestSub">BEST DAY</span></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="activity-board reveal" style="--d:80ms">
+        <header class="activity-board__head">
+          <div>
+            <p class="activity-kicker">01 / CONTRIBUTION GRID</p>
+            <h3>过去 12 个月</h3>
+          </div>
+          <div class="activity-board__meta">
+            <span id="actGridRange">—</span>
+            <div class="activity-legend" aria-label="颜色越深，当天贡献越多">
+              <span>少</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>多</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="activity-chart" id="actChart" hidden>
+          <div class="activity-body">
+            <div class="activity-days" aria-hidden="true"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
+            <div class="activity-scroll">
+              <div class="activity-inner">
+                <div class="activity-months" id="actMonths" aria-hidden="true"></div>
+                <div class="activity-grid" id="actGrid" role="img" aria-label="过去 12 个月的 GitHub 贡献日历"></div>
+              </div>
+            </div>
+          </div>
+          <p class="activity-swipe" id="actSwipe" hidden>← 左右滑动查看全年 →</p>
+          <p class="activity-readout" id="actReadout" aria-live="polite">悬停或点按格子查看当天数量</p>
+        </div>
+
+        <div class="activity-state" id="actState" role="status" aria-live="polite">
+          <strong>SYNC / 正在读取贡献数据</strong>
+          从本站只读 API 拉取 GitHub 贡献日历。
+        </div>
+        <div class="activity-state is-error" id="actError" role="status" hidden>
+          <strong>SIGNAL LOST / 暂时无法读取贡献数据</strong>
+          接口不可达或数据源暂时不可用，可以直接到 <a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">GitHub 个人页</a>查看贡献图。
+          <button class="activity-retry" id="actRetry" type="button">重新连接</button>
+        </div>
+
+        <p class="activity-source">源自 GitHub 贡献日历，经本站 API 缓存；含 commit、PR、issue 与 review，按小时更新。<a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">在 GitHub 查看 ↗</a></p>
+      </div>
+
+      <div class="activity-months-block reveal" style="--d:140ms">
+        <header class="activity-months-block__head">
+          <div>
+            <p class="activity-kicker">02 / MONTHLY</p>
+            <h3>按月分布</h3>
+          </div>
+          <span>区间内各月 / 首尾为部分区间</span>
+        </header>
+        <div class="activity-bars" id="actBars" aria-label="按月贡献数量"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="contact" id="contact">
     <div class="wrap">
       <div class="contact__inner">
         <div class="reveal">
-          <p class="section-kicker">06 / CONTACT / 联系</p>
+          <p class="section-kicker">07 / CONTACT / 联系</p>
           <h2>下一个系统，<br>一起造。</h2>
           <p class="contact__body">如果你在做仿真、音频工具、Agent 基础设施，或者只是有一个想把流程自动化的麻烦，欢迎来 GitHub 找我。没有表单，没有追踪。</p>
           <div class="contact__actions">
@@ -3562,7 +4140,7 @@ html.dialog-open body { overflow: hidden; }
     <div class="footer__inner">
       <span>© 2026 谢铠舟 / KAIZHOU XIE / HAB-1NA</span>
       <span>STATIC SITE · NO TRACKERS · 17 SYSTEMS / 4 DOMAINS</span>
-      <span><a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">GITHUB</a> / <a href="https://github.com/Hab1nA/Hab1nA.github.io" target="_blank" rel="noreferrer">SOURCE</a></span>
+      <span><a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">GITHUB</a> / <a href="https://github.com/Hab1nA/Hab1nA.github.io" target="_blank" rel="noreferrer">SOURCE</a> / <a href="#activity">ACTIVITY</a></span>
     </div>
   </div>
 </footer>
@@ -3622,7 +4200,8 @@ html.dialog-open body { overflow: hidden; }
       <a href="#trajectory"><span>03</span>轨迹</a>
       <a href="#toolkit"><span>04</span>工具</a>
       <a href="#offduty"><span>05</span>轨道之外</a>
-      <a href="#contact"><span>06</span>联系</a>
+      <a href="#activity"><span>06</span>提交</a>
+      <a href="#contact"><span>07</span>联系</a>
     </nav>
     <div class="menu-dialog__foot">
       KAIZHOU XIE / HAB-1NA<br>
@@ -3714,7 +4293,7 @@ html.dialog-open body { overflow: hidden; }
   /* ---------- scroll progress + active nav ---------- */
   var progress = $('#progress');
   var navLinks = $$('.nav a');
-  var sectionIds = ['identity', 'aerospace', 'systems', 'trajectory', 'toolkit', 'offduty', 'contact'];
+  var sectionIds = ['identity', 'aerospace', 'systems', 'trajectory', 'toolkit', 'offduty', 'activity', 'contact'];
   var sections = sectionIds.map(function (id) { return doc.getElementById(id); }).filter(Boolean);
   var scrollTick = false;
   var lastScrollY = window.scrollY;
@@ -4359,6 +4938,357 @@ html.dialog-open body { overflow: hidden; }
       /* stay hidden when the API is not configured or offline */
     }).then(function () {
       window.clearTimeout(statusTimer);
+    });
+  }
+
+  /* ---------- activity log ---------- */
+  var actSection = $('#activity');
+  var actAPI = root.getAttribute('data-contrib-api') || '';
+  if (actSection && actAPI) {
+    var actStarted = false;
+    var actLoading = false;
+    var actState = $('#actState');
+    var actError = $('#actError');
+    var actChart = $('#actChart');
+    var actGrid = $('#actGrid');
+    var actMonths = $('#actMonths');
+    var actBars = $('#actBars');
+    var actReadout = $('#actReadout');
+    var actNumber = new Intl.NumberFormat('en-US');
+    var actFullDate = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+
+    function actParse(date) {
+      return new Date(date + 'T00:00:00Z');
+    }
+
+    function actFormat(value) {
+      return actNumber.format(value);
+    }
+
+    function actAnimate(el, target, suffix) {
+      var render = function (value) { el.textContent = actFormat(value) + (suffix || ''); };
+      if (reduced.matches || root.dataset.motion === 'off') {
+        render(target);
+        return;
+      }
+      var start = performance.now();
+      var duration = 850;
+      function frame(now) {
+        var progress = Math.min(1, (now - start) / duration);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        render(Math.round(target * eased));
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function actLoad() {
+      if (actStarted || actLoading) return;
+      actStarted = true;
+      actLoading = true;
+      actError.hidden = true;
+      actState.hidden = false;
+
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = window.setTimeout(function () {
+        if (controller) controller.abort();
+      }, 8000);
+
+      window.fetch(actAPI, {
+        headers: { accept: 'application/json' },
+        signal: controller ? controller.signal : undefined
+      }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      }).then(function (data) {
+        if (!data || data.ok === false || !Array.isArray(data.days) || !data.days.length) {
+          throw new Error('empty data');
+        }
+        actRender(data);
+      }).catch(function () {
+        actStarted = false;
+        actState.hidden = true;
+        actError.hidden = false;
+        $('#actGridRange').textContent = 'DATA UNAVAILABLE';
+        $('#actRange').textContent = 'SIGNAL LOST';
+      }).then(function () {
+        actLoading = false;
+        window.clearTimeout(timer);
+      });
+    }
+
+    function actRender(data) {
+      var days = data.days;
+      var rangeData = data.range || { from: days[0].date, to: days[days.length - 1].date };
+      var first = actParse(days[0].date);
+      var startDow = first.getUTCDay();
+      var weeks = Math.ceil((startDow + days.length) / 7);
+      var stats = actCompute(days);
+      var inner = actChart.querySelector('.activity-inner');
+
+      actState.hidden = true;
+      actError.hidden = true;
+      actChart.hidden = false;
+      actChart.style.setProperty('--weeks', String(weeks));
+      if (inner) inner.style.setProperty('--weeks', String(weeks));
+
+      var labels = [];
+      var seenMonths = {};
+      days.forEach(function (day, index) {
+        var date = actParse(day.date);
+        var key = day.date.slice(0, 7);
+        if (date.getUTCDate() <= 7 && !seenMonths[key]) {
+          seenMonths[key] = true;
+          labels.push({
+            week: Math.floor((index + startDow) / 7),
+            text: String(date.getUTCMonth() + 1) + '月'
+          });
+        }
+      });
+
+      actMonths.replaceChildren();
+      labels.forEach(function (label) {
+        var span = doc.createElement('span');
+        span.textContent = label.text;
+        span.style.gridColumn = String(label.week + 1);
+        actMonths.appendChild(span);
+      });
+
+      function fitActMonths() {
+        var spans = Array.prototype.slice.call(actMonths.children);
+        spans.forEach(function (span) { span.style.display = ''; });
+        var boxes = spans.map(function (span) {
+          var rect = span.getBoundingClientRect();
+          var textWidth = Math.max(rect.width, span.scrollWidth || 0);
+          return { span: span, left: rect.left, right: rect.left + textWidth };
+        });
+        for (var index = 0; index < boxes.length - 1; index++) {
+          if (index > 0 && boxes[index + 1].left < boxes[index].right + 6) {
+            boxes[index].span.style.display = 'none';
+          }
+        }
+      }
+      var fragment = doc.createDocumentFragment();
+      var i;
+      for (i = 0; i < startDow; i++) {
+        var leading = doc.createElement('span');
+        leading.className = 'activity-cell blank';
+        leading.setAttribute('aria-hidden', 'true');
+        fragment.appendChild(leading);
+      }
+
+      days.forEach(function (day, index) {
+        var cell = doc.createElement('span');
+        var level = day.count > 0 ? Math.max(1, Math.min(4, day.level || 1)) : 0;
+        cell.className = 'activity-cell l' + level;
+        cell.dataset.date = day.date;
+        cell.dataset.count = String(day.count);
+        cell.dataset.level = String(level);
+        cell.style.setProperty('--w', String(Math.floor((index + startDow) / 7)));
+        cell.title = day.date + ' · ' + day.count + ' 次贡献';
+        cell.setAttribute('aria-hidden', 'true');
+        if (!reduced.matches && root.dataset.motion !== 'off') {
+          cell.style.animation = 'activityCellIn .45s cubic-bezier(.2,.7,.2,1) both';
+          cell.style.animationDelay = 'calc(var(--w) * 7ms)';
+        }
+        fragment.appendChild(cell);
+      });
+
+      var remaining = weeks * 7 - startDow - days.length;
+      for (i = 0; i < remaining; i++) {
+        var trailing = doc.createElement('span');
+        trailing.className = 'activity-cell blank';
+        trailing.setAttribute('aria-hidden', 'true');
+        fragment.appendChild(trailing);
+      }
+
+      actGrid.replaceChildren(fragment);
+
+      var fromText = actFullDate.format(actParse(rangeData.from));
+      var toText = actFullDate.format(actParse(rangeData.to));
+      actGrid.setAttribute('aria-label',
+        fromText + ' 至 ' + toText + '，共 ' + data.total + ' 次贡献，' +
+        stats.active + ' 天有活动，最长连续 ' + stats.longest + ' 天。');
+
+      actAnimate($('#actTotal'), data.total, '');
+      actAnimate($('#actActive'), stats.active, '');
+      actAnimate($('#actCurrent'), stats.current, '');
+      actAnimate($('#actLongest'), stats.longest, '');
+      $('#actActiveSub').textContent = 'OF ' + days.length + ' DAYS';
+      if (stats.best && stats.best.count > 0) {
+        var bestDate = actParse(stats.best.date);
+        $('#actBest').textContent =
+          String(bestDate.getUTCMonth() + 1).padStart(2, '0') + '.' +
+          String(bestDate.getUTCDate()).padStart(2, '0');
+        $('#actBestSub').textContent = stats.best.count + ' CONTRIBUTIONS';
+      } else {
+        $('#actBest').textContent = '—';
+        $('#actBestSub').textContent = 'BEST DAY';
+      }
+
+      var range = rangeData.from.slice(0, 7).replace('-', '.') + ' — ' +
+        rangeData.to.slice(0, 7).replace('-', '.');
+      $('#actRange').textContent = range;
+      $('#actGridRange').textContent = range + ' / ' + days.length + ' DAYS';
+
+      var defaultText = doc.createElement('span');
+      defaultText.textContent = '悬停或点按格子查看当天数量';
+      actReadout.replaceChildren(defaultText);
+
+      var activeCell = null;
+      function showActDay(cell) {
+        var date = actParse(cell.dataset.date);
+        var count = Number(cell.dataset.count) || 0;
+        var level = Number(cell.dataset.level) || 0;
+        var swatch = doc.createElement('i');
+        swatch.className = 'l' + level;
+        swatch.setAttribute('aria-hidden', 'true');
+        var dateText = doc.createElement('strong');
+        dateText.textContent = actFullDate.format(date);
+        var countText = doc.createElement('span');
+        countText.textContent = count + ' 次贡献';
+        var levelText = doc.createElement('span');
+        levelText.textContent = 'LEVEL ' + level + ' / 4';
+        actReadout.replaceChildren(swatch, dateText, countText, levelText);
+      }
+
+      actGrid.addEventListener('pointerover', function (event) {
+        var cell = event.target.closest ? event.target.closest('.activity-cell[data-date]') : null;
+        if (!cell || cell === activeCell) return;
+        if (activeCell) activeCell.classList.remove('is-active');
+        activeCell = cell;
+        cell.classList.add('is-active');
+        showActDay(cell);
+      });
+
+      actGrid.addEventListener('pointerdown', function (event) {
+        var cell = event.target.closest ? event.target.closest('.activity-cell[data-date]') : null;
+        if (cell) showActDay(cell);
+      });
+
+      actGrid.addEventListener('pointerleave', function () {
+        if (activeCell) activeCell.classList.remove('is-active');
+        activeCell = null;
+        actReadout.replaceChildren(defaultText);
+      });
+
+      actRenderMonths(days);
+
+      var scrollBox = actChart.querySelector('.activity-scroll');
+      function syncActScroll() {
+        if (!scrollBox) return;
+        var scrollable = scrollBox.scrollWidth > scrollBox.clientWidth + 16;
+        var swipe = $('#actSwipe');
+        if (swipe) swipe.hidden = !scrollable;
+        scrollBox.scrollLeft = scrollable ? scrollBox.scrollWidth : 0;
+      }
+      function syncActLayout() {
+        fitActMonths();
+        syncActScroll();
+      }
+      window.requestAnimationFrame(syncActLayout);
+      window.addEventListener('resize', function () {
+        window.requestAnimationFrame(syncActLayout);
+      });
+    }
+
+    function actCompute(days) {
+      var active = 0;
+      var longest = 0;
+      var run = 0;
+      var best = null;
+
+      days.forEach(function (day) {
+        if (day.count > 0) {
+          active++;
+          run++;
+          if (run > longest) longest = run;
+          if (!best || day.count > best.count) best = day;
+        } else {
+          run = 0;
+        }
+      });
+
+      var current = 0;
+      var index = days.length - 1;
+      if (index >= 0 && days[index].count === 0) index--;
+      while (index >= 0 && days[index].count > 0) {
+        current++;
+        index--;
+      }
+
+      return { active: active, longest: longest, current: current, best: best };
+    }
+
+    function actRenderMonths(days) {
+      var sums = {};
+      var order = [];
+      days.forEach(function (day) {
+        var key = day.date.slice(0, 7);
+        if (!(key in sums)) {
+          sums[key] = 0;
+          order.push(key);
+        }
+        sums[key] += day.count;
+      });
+
+      var max = 0;
+      order.forEach(function (key) { if (sums[key] > max) max = sums[key]; });
+
+      actBars.style.setProperty('--months', String(order.length));
+      var fragment = doc.createDocumentFragment();
+
+      order.forEach(function (key, index) {
+        var wrapper = doc.createElement('div');
+        wrapper.className = 'activity-bar';
+        wrapper.title = key + ' · ' + sums[key] + ' 次贡献';
+
+        var count = doc.createElement('span');
+        count.className = 'activity-bar__count';
+        count.textContent = sums[key] ? actFormat(sums[key]) : '';
+
+        var track = doc.createElement('div');
+        track.className = 'activity-bar__track';
+
+        var fill = doc.createElement('div');
+        fill.className = 'activity-bar__fill';
+        var height = max ? Math.max(2, Math.round((sums[key] / max) * 100)) : 2;
+        fill.style.height = height + '%';
+        fill.style.setProperty('--i', String(order.length - index));
+        fill.style.opacity = String(0.38 + (height / 100) * 0.62);
+        track.appendChild(fill);
+
+        var label = doc.createElement('span');
+        label.className = 'activity-bar__label';
+        label.textContent = key.slice(5);
+
+        wrapper.appendChild(count);
+        wrapper.appendChild(track);
+        wrapper.appendChild(label);
+        fragment.appendChild(wrapper);
+      });
+
+      actBars.replaceChildren(fragment);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var actObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          actObserver.disconnect();
+          actLoad();
+        });
+      }, { rootMargin: '480px 0px' });
+      actObserver.observe(actSection);
+    } else {
+      actLoad();
+    }
+
+    $('#actRetry').addEventListener('click', function () {
+      actStarted = false;
+      actLoad();
     });
   }
 

@@ -19,6 +19,7 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { buildStatus } from './status-core.mjs';
+import { buildContributions } from './contributions.mjs';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -73,6 +74,8 @@ const PAGES_TOKEN = process.env.PAGES_TOKEN || TOKEN;
 const PROBES = parseProbes(process.env.PROBE_URLS);
 const USAGE_FILE = process.env.USAGE_FILE || '';
 const TTL = Math.max(30, Number(process.env.CACHE_TTL || 300)) * 1000;
+const CONTRIB_API = process.env.CONTRIB_API || 'https://github-contributions-api.jogruber.de/v4';
+const CONTRIB_TTL = Math.max(300, Number(process.env.CONTRIB_CACHE_TTL || 3600)) * 1000;
 const ALLOW_ORIGINS = (process.env.ALLOW_ORIGIN || '*')
   .split(',')
   .map((value) => value.trim())
@@ -83,6 +86,9 @@ let snapshot = null;
 let snapshotAt = 0;
 let inflight = null;
 let lastForced = 0;
+let contribSnapshot = null;
+let contribAt = 0;
+let contribInflight = null;
 
 async function readUsage() {
   if (!USAGE_FILE) return null;
@@ -144,6 +150,34 @@ async function getStatus(force) {
   return inflight;
 }
 
+async function getContributions() {
+  const now = Date.now();
+
+  if (contribSnapshot && now - contribAt < CONTRIB_TTL) {
+    return { payload: contribSnapshot, age: Math.round((now - contribAt) / 1000), stale: false };
+  }
+
+  if (contribInflight) return contribInflight;
+
+  contribInflight = (async () => {
+    try {
+      const data = await buildContributions({ user: USER, apiBase: CONTRIB_API });
+      contribSnapshot = data;
+      contribAt = Date.now();
+      return { payload: data, age: 0, stale: false };
+    } catch (error) {
+      if (contribSnapshot) {
+        return { payload: contribSnapshot, age: Math.round((Date.now() - contribAt) / 1000), stale: true };
+      }
+      throw error;
+    } finally {
+      contribInflight = null;
+    }
+  })();
+
+  return contribInflight;
+}
+
 function cors(req, res) {
   const origin = req.headers.origin;
   let allow = '*';
@@ -195,6 +229,25 @@ async function serveStatus(req, res, url) {
     sendJSON(res, 503, { ok: false, generatedAt: new Date().toISOString(), error: 'status unavailable' }, {
       'cache-control': 'no-store'
     });
+  }
+}
+
+async function serveContributions(req, res) {
+  cors(req, res);
+  try {
+    const result = await getContributions();
+    sendJSON(res, 200, {
+      ...result.payload,
+      cache: { age: result.age, stale: result.stale, ttl: CONTRIB_TTL / 1000 }
+    }, {
+      'cache-control': 'public, max-age=300, stale-while-revalidate=3600'
+    });
+  } catch (error) {
+    sendJSON(res, 503, {
+      ok: false,
+      generatedAt: new Date().toISOString(),
+      error: 'contributions unavailable'
+    }, { 'cache-control': 'no-store' });
   }
 }
 
@@ -270,6 +323,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/status' || url.pathname === '/api/status/') {
       await serveStatus(req, res, url);
+    } else if (url.pathname === '/api/contributions' || url.pathname === '/api/contributions/') {
+      await serveContributions(req, res);
     } else {
       await serveStatic(req, res, url);
     }

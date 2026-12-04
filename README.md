@@ -16,11 +16,14 @@
 - **03 轨迹 / Trajectory** — 2022—2026 时间线
 - **04 工具 / Toolkit** — 四组工具，以及使用它们的项目
 - **05 轨道之外 / Off-duty** — KSP 截图
-- **06 联系 / Contact** — GitHub 与站点源码
+- **06 提交 / Activity** — 过去 12 个月的 GitHub 贡献日历、统计与按月分布
+- **07 联系 / Contact** — GitHub 与站点源码
 
 每个项目卡都有一段解释其机制的动画：Cube 使用真实界面截图并叠加实时进度 / 状态灯，其余项目为定制 SVG 示意图。点击「打开档案」进入完整项目档案（核心能力、技术栈、档案事实、GitHub / 演示 / Release 链接）。首页轨道索引中的节点也可以直接打开档案。
 
 **系统栏目顺序**：工程仿真 → 智能体系统 → 声学与现场 → Web 与工具。
+
+**提交日志**：`#activity` 展示过去 12 个月的 GitHub 贡献日历、活跃天数、连续记录与按月分布。数据由本站只读 API 提供，包含 commit、PR、issue 与 review；栏目进入视口时才发起请求。
 
 ## 项目索引
 
@@ -57,6 +60,7 @@
 ├── index.html                  # 单页站点：内联 CSS / JS、SVG 动画、弹窗与交互
 ├── assets/
 │   ├── fonts/                  # Archivo（变量）+ IBM Plex Mono，自托管 WOFF2 + OFL
+│   ├── identity/               # 身份卡照片（作者提供的演出返图）
 │   ├── aerospace/              # 空天运输飞行器 CAD 渲染（作者本人资料）
 │   ├── ksp/                    # KSP 游戏截图（作者本人截图）
 │   ├── cube-console.png        # Cube 主控台截图（MIT）
@@ -68,7 +72,7 @@
 ├── EbookReader/                # EPUB 阅读器（在线演示）
 ├── GraduationMap/G2020/        # 毕业去向地图实际部署
 ├── RocketEngineDesignReview/   # 液发设计复习资料
-├── server/                     # 可选只读状态 API（零依赖 Node 参考实现）
+├── server/                     # 可选只读 API：状态 / 贡献（零依赖 Node 参考实现）
 └── README.md
 ```
 
@@ -78,17 +82,17 @@
 - **字体**：Archivo（变量）与 IBM Plex Mono 自托管；中文走系统 CJK 字体栈（Noto Sans SC / PingFang SC / Microsoft YaHei）。
 - **动效**：CSS keyframes + SVG SMIL；`IntersectionObserver` 只让视口内的示意图运行；顶部 `MOTION` 开关与 `prefers-reduced-motion` 都可暂停动效。
 - **主题**：默认浅色「daylight mission report」，可切换到深色 CRT；偏好写入 `localStorage`。
-- **导航**：7 个栏目；桌面端 7 项导航，窄屏切换为全屏菜单；页头在向下滚动时自动隐藏、向上滚动时出现。
+- **导航**：8 个栏目；桌面端 8 项导航，窄屏切换为全屏菜单；页头在向下滚动时自动隐藏、向上滚动时出现。
 - **无障碍**：项目档案使用原生 `<dialog>`；轨道节点可用键盘打开；保留可见焦点；正文与标签按 WCAG AA 对比度调整。
-- **主站静态、可选状态 API**：项目数据是静态的，GitHub / 演示 / Release 链接直接指向对应页面。页脚状态条只有在配置了 `data-status-api` 后才会请求自建只读接口，接口不可用时保持隐藏；不加载第三方脚本、不做追踪。`server/` 提供零依赖的 Node 参考实现。子项目各自保留原有依赖（例如液发复习页的 KaTeX CDN）。
+- **主站静态、可选只读 API**：项目数据是静态的，GitHub / 演示 / Release 链接直接指向对应页面。页脚状态条与提交日志栏目在需要时请求自建只读接口（`/api/status`、`/api/contributions`），接口不可用时状态条隐藏、贡献栏目显示重试提示；不加载第三方脚本、不做追踪。`server/` 提供零依赖的 Node 参考实现。子项目各自保留原有依赖（例如液发复习页的 KaTeX CDN）。
 
-## 状态 API（可选）
+## 只读 API（状态 / 贡献）
 
-`server/` 是一个零依赖的只读聚合服务，给页脚 LIVE 条提供数据：最近提交 / Release、Pages 构建状态与站点探针。
+`server/` 是一个零依赖的只读聚合服务：给页脚 LIVE 条提供最近提交 / Release、Pages 构建状态与站点探针，也给 `#activity` 提交日志提供过去 12 个月的 GitHub 贡献日历。
 
-- 线上端点：<https://violet.tail4acde8.ts.net:10000/api/status>（Tailscale Funnel，只暴露 `/api/status`）。
-- 接口：`GET /api/status`，返回 JSON；进程内缓存默认 300 秒。配置 `STATUS_ADMIN_TOKEN` 后，可带 `x-status-token` 头与 `?fresh=1` 强制刷新。
-- 前端：`<html>` 上的 `data-status-api` 指向该端点；请求失败或超时时状态条保持隐藏。
+- 线上端点：<https://violet.tail4acde8.ts.net:10000/api/status>（Tailscale Funnel，只暴露 `/api/status` 与 `/api/contributions`）。
+- 接口：`GET /api/status`（状态，缓存 300 秒）与 `GET /api/contributions`（贡献日历，缓存 1 小时）。状态接口配置 `STATUS_ADMIN_TOKEN` 后，可带 `x-status-token` 头与 `?fresh=1` 强制刷新。
+- 前端：`<html>` 上的 `data-status-api` / `data-contrib-api` 分别指向两个端点；状态条请求失败时隐藏，贡献栏目显示错误与重试。
 - 没有 GitHub token 时用公开 commits 接口取 HEAD；配置只读 token 后会额外显示 Pages 构建状态。
 - 该服务只读、无账号、无数据库。`ALLOW_ORIGIN` 支持逗号分隔的多个来源。
 - 本地预览与部署步骤见 [`server/README.md`](server/README.md)。
@@ -100,7 +104,7 @@ python -m http.server 8000
 # 打开 http://127.0.0.1:8000/
 ```
 
-直接双击 `index.html` 也能查看主站；用本地服务器可以同时访问各子项目目录。页脚状态条直接请求线上 violet 端点，本地 `127.0.0.1:8137` / `:8787` 已在 CORS 白名单里；接口不可达时状态条自动隐藏。
+直接双击 `index.html` 也能查看主站；用本地服务器可以同时访问各子项目目录。页脚状态条与提交日志都直接请求线上 violet 端点，本地 `127.0.0.1:8137` / `:8787` 已在 CORS 白名单里；接口不可达时状态条隐藏、贡献栏目可重试。
 
 ## 部署
 
@@ -114,5 +118,5 @@ GitHub Pages：仓库 **Settings → Pages → Deploy from a branch → `main` /
 - 站点代码与文字：© 2026 谢铠舟。
 - 字体：Archivo © The Archivo Project Authors；IBM Plex Mono © IBM Corp.；均为 SIL OFL 1.1，许可证见 `assets/fonts/`。
 - Cube 截图来自 MIT 许可的 CubeSetlistManager 仓库，许可证见 `assets/CUBE-SCREENSHOT-LICENSE.txt`。
-- 专业栏目 CAD 渲染与项目图片来自作者本人资料；KSP 截图为作者本人游戏截图，仅用于本站展示。
+- 专业栏目 CAD 渲染与项目图片来自作者本人资料；KSP 截图为作者本人游戏截图，身份卡照片由作者提供，仅用于本站展示。
 - 各子项目保留其自身许可证（Ebook Reader 基于 [pgaskin/ePubViewer](https://github.com/pgaskin/ePubViewer)，MIT）。

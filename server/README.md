@@ -1,6 +1,6 @@
-# HAB-1NA Status API
+# HAB-1NA Read-only API
 
-给页脚 LIVE 状态条用的只读聚合接口。零依赖 Node 18+；核心逻辑在 `status-core.mjs`，不依赖 Node API，便于之后移植到别的运行时。
+给页脚 LIVE 状态条与 `#activity` 贡献日历用的只读聚合接口。零依赖 Node 18+；核心逻辑在 `status-core.mjs` 与 `contributions.mjs`，不依赖 Node API，便于之后移植到别的运行时。
 
 ## 运行
 
@@ -12,7 +12,7 @@ node server/server.mjs --port 8787
 GITHUB_TOKEN=... node server/server.mjs --static . --port 8787
 ```
 
-打开 <http://127.0.0.1:8787/>，页脚会出现状态条。
+打开 <http://127.0.0.1:8787/>，页脚会出现状态条；滚到「提交」栏目会加载贡献日历。
 
 ## 环境变量
 
@@ -24,7 +24,9 @@ GITHUB_TOKEN=... node server/server.mjs --static . --port 8787
 | `PAGES_REPO` | `Hab1nA/Hab1nA.github.io` | 查询 Pages 构建状态的仓库 |
 | `PROBE_URLS` | `site=https://hab1na.github.io/,github=https://api.github.com/` | 逗号分隔；`name=url` 或只有 `url` |
 | `USAGE_FILE` | 空 | 可选 JSON：`{ "todayTokens": 0, "todayCostUsd": 0, "updatedAt": "..." }` |
-| `CACHE_TTL` | `300` | 秒；进程内缓存 |
+| `CACHE_TTL` | `300` | 秒；`/api/status` 的进程内缓存 |
+| `CONTRIB_API` | `https://github-contributions-api.jogruber.de/v4` | 贡献日历数据源 |
+| `CONTRIB_CACHE_TTL` | `3600` | 秒；`/api/contributions` 的进程内缓存 |
 | `STATUS_ADMIN_TOKEN` | 空 | 设置后，带 `x-status-token` 头的 `?fresh=1` 才能强制刷新 |
 | `ALLOW_ORIGIN` | `*` | 逗号分隔的允许来源；生产为 `https://hab1na.github.io` 加本地预览端口 |
 | `HOST` | `127.0.0.1` | 部署到容器或 VPS 时设为 `0.0.0.0` |
@@ -75,10 +77,31 @@ GITHUB_TOKEN=... node server/server.mjs --static . --port 8787
 - `site.pages` 只在设置 `GITHUB_TOKEN` 时查询；没有 Pages 权限时为 `null`，此时用公开 commits 接口补一个 `site.commit`，页脚仍能显示正确的 HEAD。
 - `errors` 只包含 `github:HTTP 403` / `timeout` 这类摘要，不含 token 或响应正文。
 
+### GET /api/contributions
+
+返回过去 12 个月的逐日 GitHub 贡献：
+
+```json
+{
+  "ok": true,
+  "generatedAt": "2026-12-04T03:10:00.000Z",
+  "login": "Hab1nA",
+  "source": "github-contributions-api",
+  "range": { "from": "2025-11-30", "to": "2026-12-04" },
+  "total": 1872,
+  "days": [{ "date": "2026-12-04", "count": 3, "level": 1 }],
+  "cache": { "age": 12, "stale": false, "ttl": 3600 }
+}
+```
+
+- 数据来自 GitHub 贡献日历的公开镜像，包含 commit、PR、issue 与 review；`level` 为 0—4。
+- 缓存 1 小时；上游失败时返回旧快照并标 `stale`，没有快照时返回 HTTP `503`。
+- 页面只有在 `#activity` 接近视口时才发起请求；失败显示重试按钮。
+
 ## 行为
 
 - 所有上游并行请求，单项超时默认 4.5 秒。
-- 结果在进程内缓存 `CACHE_TTL` 秒；并发请求复用同一个 in-flight 构建。
+- `/api/status` 缓存 `CACHE_TTL` 秒，`/api/contributions` 缓存 `CONTRIB_CACHE_TTL` 秒；并发请求复用同一个 in-flight 构建。
 - `?fresh=1` 只在配置了 `STATUS_ADMIN_TOKEN` 且请求头带 `x-status-token` 时生效，10 秒内只重建一次，避免被用来刷 GitHub 配额。
 - 只有 GET / HEAD / OPTIONS；`Access-Control-Allow-Origin` 可控；不设 Cookie、不读请求体。
 - `--static` 只用于本地预览：拒绝 `.git`、点文件、`server/`、`node_modules/` 和路径穿越。
@@ -135,16 +158,18 @@ tailscale funnel --bg --https=10000 8787
 tailscale funnel status
 ```
 
-公网地址：`https://violet.tail4acde8.ts.net:10000/api/status`。页面 `<html>` 上的 `data-status-api` 已指向它。
+公网地址：`https://violet.tail4acde8.ts.net:10000/api/status` 与 `.../api/contributions`。页面 `<html>` 上的 `data-status-api` / `data-contrib-api` 已指向它们。
 
-Funnel 依赖 violet 在线；常驻服务不要加 `--static`，只暴露 `/api/status`。前端请求失败会自动隐藏，不影响静态站。
+Funnel 依赖 violet 在线；常驻服务不要加 `--static`，只暴露 `/api/status` 与 `/api/contributions`。前端请求失败会自动隐藏或显示重试，不影响静态站。
 
 ## 接到页面
 
 在 `index.html` 的 `<html>` 标签上设置：
 
 ```html
-<html lang="zh-CN" data-status-api="https://status.example.com/api/status">
+<html lang="zh-CN"
+      data-status-api="https://status.example.com/api/status"
+      data-contrib-api="https://status.example.com/api/contributions">
 ```
 
 不设置时不发请求；本地预览可以用查询参数覆盖：
