@@ -1838,7 +1838,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- schematic primitives ---------- */
 .schematic { width: 100%; height: 100%; }
 .project:not(.is-live) .project__media * { animation-play-state: paused; }
-.section, .project, .contact { scroll-margin-top: calc(var(--nav-h) + 20px); }
+/* anchor to the section-head rule, not the section box top padding */
+.section { scroll-margin-top: calc(var(--nav-h) + 20px - clamp(72px, 9vw, 132px)); }
+.project { scroll-margin-top: calc(var(--nav-h) + 20px); }
+.contact { scroll-margin-top: calc(var(--nav-h) + 20px - clamp(64px, 9vw, 120px)); }
 .s-line { fill: none; stroke: var(--plate-ink); stroke-width: 1.1; }
 .s-dim { fill: none; stroke: var(--plate-dim); stroke-width: 1; opacity: .7; }
 .s-accent { fill: none; stroke: var(--plate-accent); stroke-width: 1.2; }
