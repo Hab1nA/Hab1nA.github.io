@@ -911,7 +911,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .aero-figure img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: auto;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   filter: saturate(.9) contrast(1.03);
 }
@@ -1003,6 +1004,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ksp-gallery {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
   gap: 14px;
   margin-top: 28px;
 }
@@ -1012,11 +1014,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border: 1px solid var(--ink);
   background: var(--paper-2);
 }
-.ksp-figure:nth-child(1) { grid-column: span 7; }
-.ksp-figure:nth-child(2) { grid-column: span 5; }
 .ksp-figure img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   transition: transform .45s cubic-bezier(.2, 0, 0, 1);
@@ -1036,11 +1037,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .ksp-figure figcaption span:last-child { color: var(--accent-deep); white-space: nowrap; }
 @media (max-width: 900px) {
   .ksp-intro { grid-template-columns: 1fr; align-items: start; }
-  .ksp-figure, .ksp-figure:nth-child(1), .ksp-figure:nth-child(2) { grid-column: span 6; }
 }
 @media (max-width: 620px) {
   .ksp-gallery { grid-template-columns: 1fr; }
-  .ksp-figure, .ksp-figure:nth-child(1), .ksp-figure:nth-child(2) { grid-column: span 1; }
+  .ksp-figure { grid-column: span 1; }
   .ksp-figure:hover img { transform: none; }
 }
 
@@ -2213,12 +2213,12 @@ html.dialog-open body { overflow: hidden; }
         </div>
         <div class="aero-visual reveal" style="--d:100ms">
           <figure class="aero-figure">
-            <img src="assets/aerospace/vehicle-front.jpg" width="1400" height="879" alt="空天运输飞行器概念方案的机库正视 CAD 渲染" loading="lazy" decoding="async">
-            <figcaption><span>空天运输飞行器 / 机库总装视角</span><span>CAD / RENDER</span></figcaption>
+            <img src="assets/aerospace/vehicle-side.jpg" width="1536" height="960" alt="空天运输飞行器概念方案的机库侧视 CAD 渲染" loading="lazy" decoding="async">
+            <figcaption><span>空天运输飞行器 / 侧向总体布置</span><span>CAD / RENDER</span></figcaption>
           </figure>
           <figure class="aero-figure">
-            <img src="assets/aerospace/vehicle-engine.jpg" width="1600" height="887" alt="空天运输飞行器动力与舱段细节的 CAD 渲染" loading="lazy" decoding="async">
-            <figcaption><span>空天运输飞行器 / 动力与舱段细节</span><span>CAD / RENDER</span></figcaption>
+            <img src="assets/aerospace/vehicle-front.jpg" width="1536" height="960" alt="空天运输飞行器概念方案的机库正视 CAD 渲染" loading="lazy" decoding="async">
+            <figcaption><span>空天运输飞行器 / 机库正视</span><span>CAD / RENDER</span></figcaption>
           </figure>
         </div>
       </div>
