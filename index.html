@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-zcode-design>
+<html lang="zh-CN" data-zcode-design data-status-api="https://violet.tail4acde8.ts.net:10000/api/status">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1643,6 +1643,38 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   min-height: 24px;
 }
 .footer a:hover { color: var(--contact-ink); }
+.telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(243, 234, 217, .14);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--contact-dim);
+}
+.telemetry[hidden] { display: none; }
+.telemetry__text { color: var(--contact-ink); }
+.telemetry__text::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #7bd6a4;
+  box-shadow: 0 0 0 3px rgba(123, 214, 164, .16);
+  animation: pulse 2.6s ease-in-out infinite;
+}
+.telemetry a { margin-left: auto; }
+[data-motion="off"] .telemetry__text::before { animation: none; opacity: 1; }
+@media (max-width: 620px) {
+  .telemetry a { margin-left: 0; }
+}
 @media (max-width: 900px) {
   .contact__inner { grid-template-columns: 1fr; align-items: start; }
   .contact__panel { max-width: 420px; }
@@ -3522,10 +3554,16 @@ html.dialog-open body { overflow: hidden; }
 </main>
 
 <footer class="footer">
-  <div class="wrap footer__inner">
-    <span>© 2026 谢铠舟 / KAIZHOU XIE / HAB-1NA</span>
-    <span>STATIC SITE · NO TRACKERS · 17 SYSTEMS / 4 DOMAINS</span>
-    <span><a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">GITHUB</a> / <a href="https://github.com/Hab1nA/Hab1nA.github.io" target="_blank" rel="noreferrer">SOURCE</a></span>
+  <div class="wrap">
+    <div class="telemetry" id="telemetry" hidden>
+      <span class="telemetry__text" id="telemetryText">LINK / API</span>
+      <a id="telemetryLink" href="/api/status" target="_blank" rel="noreferrer">JSON <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="footer__inner">
+      <span>© 2026 谢铠舟 / KAIZHOU XIE / HAB-1NA</span>
+      <span>STATIC SITE · NO TRACKERS · 17 SYSTEMS / 4 DOMAINS</span>
+      <span><a href="https://github.com/Hab1nA" target="_blank" rel="noreferrer">GITHUB</a> / <a href="https://github.com/Hab1nA/Hab1nA.github.io" target="_blank" rel="noreferrer">SOURCE</a></span>
+    </div>
   </div>
 </footer>
 
@@ -4253,6 +4291,76 @@ html.dialog-open body { overflow: hidden; }
 
   var hashMatch = location.hash.match(/^#project-([a-z0-9-]+)$/);
   if (hashMatch) window.setTimeout(function () { openDossier(hashMatch[1]); }, 80);
+
+  /* ---------- live status (optional backend) ---------- */
+  var telemetry = $('#telemetry');
+  var configuredAPI = root.getAttribute('data-status-api') || '';
+  var queryAPI = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+    ? new URLSearchParams(location.search).get('status_api')
+    : '';
+  var statusAPI = configuredAPI || queryAPI || '';
+  if (statusAPI && !/^https?:\/\//.test(statusAPI) && !/^\/(?!\/)/.test(statusAPI)) statusAPI = '';
+  if (telemetry && statusAPI && typeof window.fetch === 'function') {
+    var telemetryText = $('#telemetryText', telemetry);
+    var telemetryLink = $('#telemetryLink', telemetry);
+    var statusStarted = (window.performance && performance.now) ? performance.now() : Date.now();
+    var statusController = typeof window.AbortController === 'function' ? new AbortController() : null;
+    var statusTimer = window.setTimeout(function () {
+      if (statusController) statusController.abort();
+    }, 4500);
+
+    telemetryLink.href = statusAPI;
+
+    function compactCount(value) {
+      if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
+      if (value >= 1000) return (value / 1000).toFixed(1) + 'K';
+      return String(Math.round(value));
+    }
+
+    window.fetch(statusAPI, {
+      headers: { accept: 'application/json' },
+      signal: statusController ? statusController.signal : undefined
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (!data || data.ok === false) return;
+
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var parts = [];
+      var pages = data.site && data.site.pages;
+      var latest = data.github && data.github.latestCommit;
+      var release = data.github && data.github.latestRelease;
+      var probes = data.probes || [];
+      var probe = probes.filter(function (entry) { return entry.name === 'site'; })[0] || probes[0];
+      var siteCommit = (pages && pages.commit) || (data.site && data.site.commit && data.site.commit.sha);
+
+      if (pages && pages.status) parts.push('PAGES ' + String(pages.status).toUpperCase());
+      if (siteCommit) parts.push('HEAD ' + String(siteCommit).slice(0, 7));
+      else if (latest && latest.sha) parts.push('PUSH ' + String(latest.sha).slice(0, 7));
+      if (release && release.tag) parts.push('REL ' + String(release.tag).toUpperCase());
+      if (data.usage && typeof data.usage.todayTokens === 'number') {
+        parts.push('USAGE ' + compactCount(data.usage.todayTokens) + ' TOK');
+      }
+
+      var ms = Math.round(now - statusStarted);
+      parts.push('API ' + (ms >= 1000 ? (ms / 1000).toFixed(1) + 'S' : Math.max(1, ms) + 'MS'));
+      if (data.cache && data.cache.stale) parts.unshift('CACHED');
+
+      telemetryText.textContent = parts.join(' / ');
+      var generated = data.generatedAt ? new Date(data.generatedAt) : null;
+      var details = [];
+      if (release && release.repo) details.push(String(release.repo).split('/').pop() + ' ' + release.tag);
+      if (probe) details.push('site probe ' + (probe.ok ? probe.ms + 'ms' : 'down'));
+      if (generated && !isNaN(generated.getTime())) details.push('generated ' + fmtTime.format(generated) + ' CST');
+      telemetryText.title = details.join(' · ');
+      telemetry.hidden = false;
+    }).catch(function () {
+      /* stay hidden when the API is not configured or offline */
+    }).then(function () {
+      window.clearTimeout(statusTimer);
+    });
+  }
 
   /* ---------- mobile menu ---------- */
   var menuBtn = $('#menuBtn');

@@ -68,6 +68,7 @@
 ├── EbookReader/                # EPUB 阅读器（在线演示）
 ├── GraduationMap/G2020/        # 毕业去向地图实际部署
 ├── RocketEngineDesignReview/   # 液发设计复习资料
+├── server/                     # 可选只读状态 API（零依赖 Node 参考实现）
 └── README.md
 ```
 
@@ -79,7 +80,18 @@
 - **主题**：默认浅色「daylight mission report」，可切换到深色 CRT；偏好写入 `localStorage`。
 - **导航**：7 个栏目；桌面端 7 项导航，窄屏切换为全屏菜单；页头在向下滚动时自动隐藏、向上滚动时出现。
 - **无障碍**：项目档案使用原生 `<dialog>`；轨道节点可用键盘打开；保留可见焦点；正文与标签按 WCAG AA 对比度调整。
-- **无后端、无第三方脚本、无追踪**：项目数据是静态的，GitHub / 演示 / Release 链接直接指向对应页面。主站不请求外部资源；子项目各自保留原有依赖（例如液发复习页的 KaTeX CDN）。
+- **主站静态、可选状态 API**：项目数据是静态的，GitHub / 演示 / Release 链接直接指向对应页面。页脚状态条只有在配置了 `data-status-api` 后才会请求自建只读接口，接口不可用时保持隐藏；不加载第三方脚本、不做追踪。`server/` 提供零依赖的 Node 参考实现。子项目各自保留原有依赖（例如液发复习页的 KaTeX CDN）。
+
+## 状态 API（可选）
+
+`server/` 是一个零依赖的只读聚合服务，给页脚 LIVE 条提供数据：最近提交 / Release、Pages 构建状态与站点探针。
+
+- 线上端点：<https://violet.tail4acde8.ts.net:10000/api/status>（Tailscale Funnel，只暴露 `/api/status`）。
+- 接口：`GET /api/status`，返回 JSON；进程内缓存默认 300 秒。配置 `STATUS_ADMIN_TOKEN` 后，可带 `x-status-token` 头与 `?fresh=1` 强制刷新。
+- 前端：`<html>` 上的 `data-status-api` 指向该端点；请求失败或超时时状态条保持隐藏。
+- 没有 GitHub token 时用公开 commits 接口取 HEAD；配置只读 token 后会额外显示 Pages 构建状态。
+- 该服务只读、无账号、无数据库。`ALLOW_ORIGIN` 支持逗号分隔的多个来源。
+- 本地预览与部署步骤见 [`server/README.md`](server/README.md)。
 
 ## 本地预览
 
@@ -88,7 +100,7 @@ python -m http.server 8000
 # 打开 http://127.0.0.1:8000/
 ```
 
-直接双击 `index.html` 也能查看主站；用本地服务器可以同时访问各子项目目录。
+直接双击 `index.html` 也能查看主站；用本地服务器可以同时访问各子项目目录。页脚状态条直接请求线上 violet 端点，本地 `127.0.0.1:8137` / `:8787` 已在 CORS 白名单里；接口不可达时状态条自动隐藏。
 
 ## 部署
 
